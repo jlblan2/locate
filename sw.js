@@ -1,6 +1,6 @@
 // Locate service worker: keeps the app itself on the phone so it opens with no signal,
 // and keeps map pictures already seen. Bump CACHE to ship an update.
-const CACHE = 'locate-v1';
+const CACHE = 'locate-v2';
 const TILES = 'locatetiles';
 const MAX_TILES = 3000;
 const ASSETS = [

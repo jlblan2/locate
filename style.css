@@ -64,7 +64,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .sheethead { display: flex; justify-content: space-between; align-items: center; }
 .sheetbox h2 { margin: 0; font-size: 20px; }
 .sheetbox h3 { margin: 16px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.sheetbox p { margin: 8px 0; }
+.sheetbox p, .sheetbox .para { margin: 8px 0; }
 .note { font-size: 13px; color: var(--muted); }
 code { background: #0d1f33; padding: 0 4px; border-radius: 4px; }
 .seg { display: flex; gap: 6px; }
