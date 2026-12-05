@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1929">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Locate">
+<meta name="description" content="Find a place by latitude/longitude or street address: see it on a map, with its position and address.">
+<title>Locate</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script src="disclaimer.js" data-app="Locate"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+</head>
+<body>
+<header>
+  <form id="searchForm" autocomplete="off">
+    <input id="q" type="search" placeholder="Address, or latitude, longitude" enterkeyhint="search" aria-label="Address or latitude, longitude" autocapitalize="off" spellcheck="false">
+    <button type="submit" class="small-btn">Find</button>
+    <button type="button" id="gpsBtn" class="icon-btn" aria-label="Go to my location" title="My location">&#9678;</button>
+    <button type="button" id="setBtn" class="icon-btn" aria-label="Settings" title="Settings">&#9881;</button>
+  </form>
+  <div id="hint" class="hint"></div>
+  <div id="places" class="places" hidden></div>
+</header>
+
+<main>
+  <div id="map"></div>
+  <section id="card" class="card" hidden aria-live="polite">
+    <div class="cardtop">
+      <span id="fmtChip" class="chip"></span>
+      <button type="button" id="closeCard" class="x-btn" aria-label="Hide">&times;</button>
+    </div>
+    <div class="pos">
+      <div><span class="lbl">Latitude</span><span id="latOut" class="val"></span></div>
+      <div><span class="lbl">Longitude</span><span id="lonOut" class="val"></span></div>
+    </div>
+    <details id="others">
+      <summary>Other formats</summary>
+      <div id="otherOut" class="others"></div>
+    </details>
+    <div class="addr">
+      <span class="lbl">Address</span>
+      <div id="addrOut" class="addrtext"></div>
+    </div>
+    <div id="status" class="status"></div>
+    <div class="actions">
+      <button type="button" id="copyPos" class="small-btn">Copy position</button>
+      <button type="button" id="copyAddr" class="small-btn">Copy address</button>
+      <button type="button" id="shareBtn" class="small-btn" hidden>Share</button>
+    </div>
+    <div class="actions">
+      <a id="gmapsLink" class="small-btn linkbtn" target="_blank" rel="noopener">Open in Google Maps</a>
+      <a id="gearthLink" class="small-btn linkbtn" target="_blank" rel="noopener">Open in Google Earth</a>
+    </div>
+  </section>
+  <button type="button" id="showCard" class="small-btn showcard" hidden>Show details</button>
+</main>
+
+<!-- ============ SETTINGS ============ -->
+<div id="settings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <h2 id="setTitle">Settings</h2>
+      <button type="button" id="setClose" class="x-btn" aria-label="Close">&times;</button>
+    </div>
+
+    <h3>Latitude / longitude format</h3>
+    <div id="fmtSeg" class="seg vertical" role="radiogroup" aria-label="Format">
+      <button type="button" data-v="dd" role="radio"><b>Decimal degrees</b><small></small></button>
+      <button type="button" data-v="ddm" role="radio"><b>Degrees, decimal minutes</b><small></small></button>
+      <button type="button" data-v="dms" role="radio"><b>Degrees, minutes, seconds</b><small></small></button>
+    </div>
+    <p class="note">You can type a position in any of these formats. N/S/E/W letters or minus signs
+      (minus = South or West) both work, e.g. <code>27 30.25 N 80 18 W</code> or <code>27.504, -80.3</code>.</p>
+
+    <h3>Decimal places</h3>
+    <div id="precSeg" class="seg" role="radiogroup" aria-label="Decimal places">
+      <button type="button" data-v="coarse" role="radio">Fewer</button>
+      <button type="button" data-v="normal" role="radio">Normal</button>
+      <button type="button" data-v="fine" role="radio">More</button>
+    </div>
+
+    <h3>About</h3>
+    <p>Locate finds a place from a latitude/longitude or a street address and shows it on the map,
+      with its position and its address. Tap or click the map to locate any spot; drag the pin to move it.</p>
+    <p class="note">Addresses: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+      contributors, through Nominatim and Photon. Maps: &copy; Esri and its data providers.
+      Addresses found from a point are the nearest known address and may be off; at sea there is often none.</p>
+    <button type="button" id="disclaimerBtn" class="small-btn">Disclaimer</button>
+    <p id="version" class="note"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/coords.js"></script>
+<script src="js/geocode.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locate self-check</title>
+<style>
+  body { font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; margin: 12px; background: #0a1929; color: #e8eef5; }
+  .pass { color: #7fdc94; } .fail { color: #ff8a80; font-weight: 700; }
+  h1 { font-size: 18px; } #sum { font-size: 16px; font-weight: 700; margin: 8px 0; }
+  li { margin: 2px 0; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>Locate self-check: coordinate reading and formatting</h1>
+<div id="sum"></div>
+<ol id="out"></ol>
+<script src="js/coords.js"></script>
+<script>
+const out = document.getElementById('out');
+let pass = 0, fail = 0;
+function check(ok, label, detail) {
+  const li = document.createElement('li');
+  li.className = ok ? 'pass' : 'fail';
+  li.textContent = (ok ? 'PASS ' : 'FAIL ') + label + (ok || !detail ? '' : '  -> ' + detail);
+  out.appendChild(li);
+  ok ? pass++ : fail++;
+}
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+
+// 1. Reading: many ways of writing the same places.
+const reads = [
+  ['27.504167, -80.3', 27.504167, -80.3],
+  ['27.504167 -80.3', 27.504167, -80.3],
+  ['27.504167,-80.3', 27.504167, -80.3],
+  ['27.504167 N 80.3 W', 27.504167, -80.3],
+  ['27.504167N, 80.3W', 27.504167, -80.3],
+  ['N 27.504167 W 80.3', 27.504167, -80.3],
+  ['N27 30.25 W80 18', 27.504167, -80.3],
+  ['27 30.25 N 80 18.000 W', 27.504167, -80.3],
+  ["27° 30.250' N, 80° 18.000' W", 27.504167, -80.3],
+  ["27°30'15\"N 80°18'00\"W", 27.504167, -80.3],
+  ["27° 30' 15.0\" N  80° 18' 00.0\" W", 27.504167, -80.3],
+  ['27 30 15 N, 80 18 0 W', 27.504167, -80.3],
+  ['27 30 15, -80 18 0', 27.504167, -80.3],
+  ['27 30 15 -80 18 0', 27.504167, -80.3],
+  ['27d 30m 15s N 80d 18m 0s W', 27.504167, -80.3],
+  ['27 deg 30 min 15 sec N, 80 deg 18 min W', 27.504167, -80.3],
+  ['27-30-15N 080-18-00W', 27.504167, -80.3],
+  ['27.504167 North 80.3 West', 27.504167, -80.3],
+  ['80.3 W 27.504167 N', 27.504167, -80.3],
+  ['27°30′15″N 80°18′00″W', 27.504167, -80.3],
+  ['−33.8568, 151.2153', -33.8568, 151.2153],
+  ['33 51.408 S 151 12.918 E', -33.8568, 151.2153],
+  ['51.5007 N 0.1246 W', 51.5007, -0.1246],
+  ['-0.5, -0.5', -0.5, -0.5],
+  ['0 30 S, 0 30 W', -0.5, -0.5],
+  ['90, 180', 90, 180],
+  ['27.5 N, 80.3', 27.5, 80.3],
+  ['27.5, 80.3 W', 27.5, -80.3],
+];
+for (const [t, lat, lon] of reads) {
+  try {
+    const p = Coords.parse(t);
+    check(near(p.lat, lat, 1e-5) && near(p.lon, lon, 1e-5), `read ${JSON.stringify(t)}`, `${p.lat}, ${p.lon}`);
+  } catch (e) { check(false, `read ${JSON.stringify(t)}`, e.message); }
+}
+
+// 2. Bad input is refused with a message, not a wrong answer.
+const bad = ['27.5', '91, 10', '10, 181', '27 61 N 80 W', '27 30 61 N 80 W', '27.5 30 N 80 W',
+  '27 30 N 80 18 W 5', '27.5 N 80.3 N', '27.5 W 80.3 E', '27 30 15 80 18', '1 2 3 4 5 6 7 8'];
+for (const t of bad) {
+  let threw = false, msg = '';
+  try { const p = Coords.parse(t); msg = `${p.lat}, ${p.lon}`; } catch (e) { threw = !!e.message; }
+  check(threw, `refuse ${JSON.stringify(t)}`, 'accepted as ' + msg);
+}
+
+// 3. Telling positions from addresses.
+const isCoord = ['27.5, -80.3', "27° 30.25' N 80° 18' W", 'N27 30 W80 18', '27d 30m 15s N 80d 18m W', '27.5 North 80.3 West'];
+const isAddr = ['123 N Main St', '1600 Pennsylvania Ave NW, Washington DC', '10 Downing St, London', '100 W 5th Ave', 'Ponce Inlet', '32169'];
+isCoord.forEach((t) => check(Coords.looksLikeCoords(t), `position ${JSON.stringify(t)}`));
+isAddr.forEach((t) => check(!Coords.looksLikeCoords(t), `address ${JSON.stringify(t)}`));
+
+// 4. Formatting known values.
+const fmts = [
+  [27.504167, -80.3, 'dd', 'normal', '27.50417° N', '80.30000° W'],
+  [27.504167, -80.3, 'ddm', 'normal', "27° 30.250' N", "80° 18.000' W"],
+  [27.504167, -80.3, 'dms', 'normal', "27° 30' 15.0\" N", "80° 18' 00.0\" W"],
+  [-33.8568, 151.2153, 'ddm', 'normal', "33° 51.408' S", "151° 12.918' E"],
+  [27.504167, -80.3, 'dd', 'coarse', '27.5042° N', '80.3000° W'],
+  [27.504167, -80.3, 'ddm', 'coarse', "27° 30.25' N", "80° 18.00' W"],
+  [27.504167, -80.3, 'dms', 'coarse', "27° 30' 15\" N", "80° 18' 00\" W"],
+  [27.504167, -80.3, 'dms', 'fine', "27° 30' 15.00\" N", "80° 18' 00.00\" W"],
+  [27.0833333, -80.0166667, 'ddm', 'normal', "27° 05.000' N", "80° 01.000' W"],
+  // rounding must carry: 59.9999' -> next degree, never 60.000'
+  [27.9999999, -80.9999999, 'ddm', 'normal', "28° 00.000' N", "81° 00.000' W"],
+  [27.9999999, -80.9999999, 'dms', 'normal', "28° 00' 00.0\" N", "81° 00' 00.0\" W"],
+  [0, 0, 'dd', 'normal', '0.00000° N', '0.00000° E'],
+];
+for (const [lat, lon, f, p, eLat, eLon] of fmts) {
+  const r = Coords.format(lat, lon, f, p);
+  check(r.lat === eLat && r.lon === eLon, `format ${lat}, ${lon} ${f}/${p} = ${eLat}  ${eLon}`, `${r.lat}  ${r.lon}`);
+}
+
+// 5. Round trips: format in every style, read it back, land within the rounding.
+const tol = { coarse: { dd: 6e-5, ddm: 9e-5, dms: 1.5e-4 }, normal: { dd: 6e-6, ddm: 9e-6, dms: 1.5e-5 }, fine: { dd: 6e-7, ddm: 9e-7, dms: 1.5e-6 } };
+let rtFail = 0, rtCount = 0;
+let seed = 12345;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const pts = [[0, 0], [89.99, 179.99], [-89.99, -179.99], [45.5, -0.0001], [-0.0001, 0.5]];
+for (let i = 0; i < 200; i++) pts.push([rnd() * 180 - 90, rnd() * 360 - 180]);
+for (const [lat, lon] of pts) {
+  for (const f of ['dd', 'ddm', 'dms']) {
+    for (const p of ['coarse', 'normal', 'fine']) {
+      rtCount++;
+      const s = Coords.format(lat, lon, f, p);
+      for (const text of [`${s.lat}, ${s.lon}`, `${s.lat} ${s.lon}`]) {
+        try {
+          const back = Coords.parse(text);
+          if (!near(back.lat, lat, tol[p][f]) || !near(back.lon, lon, tol[p][f])) {
+            if (rtFail++ < 5) check(false, `round trip ${text}`, `${back.lat}, ${back.lon} vs ${lat}, ${lon}`);
+          }
+        } catch (e) { if (rtFail++ < 5) check(false, `round trip ${text}`, e.message); }
+      }
+      // also as signed decimals
+    }
+  }
+  const back = Coords.parse(Coords.plain(lat, lon));
+  if (!near(back.lat, lat, 1e-6) || !near(back.lon, lon, 1e-6)) rtFail++;
+}
+check(rtFail === 0, `${rtCount} round trips (${pts.length} points x 3 formats x 3 precisions, with and without comma)`, `${rtFail} failed`);
+
+document.getElementById('sum').textContent = `${pass} passed, ${fail} failed`;
+document.getElementById('sum').className = fail ? 'fail' : 'pass';
+document.title = `Locate self-check: ${fail ? 'FAIL' : 'PASS'} ${pass}/${pass + fail}`;
+</script>
+</body>
+</html>
