@@ -2,7 +2,7 @@
 // position (in the chosen format) and its address.
 'use strict';
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings

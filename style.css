@@ -49,6 +49,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .status.err { color: #ffb4a8; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .actions .small-btn { flex: 1; white-space: nowrap; }
+.aboutbtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .linkbtn { text-align: center; text-decoration: none; font-size: 14px; }
 .showcard { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(12px + var(--safe-b)); z-index: 1000; box-shadow: 0 4px 14px #0008; }
 

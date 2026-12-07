@@ -1,6 +1,6 @@
 // Locate service worker: keeps the app itself on the phone so it opens with no signal,
 // and keeps map pictures already seen. Bump CACHE to ship an update.
-const CACHE = 'locate-v2';
+const CACHE = 'locate-v3';
 const TILES = 'locatetiles';
 const MAX_TILES = 3000;
 const ASSETS = [
@@ -21,6 +21,7 @@ const ASSETS = [
   './vendor/leaflet/images/layers-2x.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './Locate%20Users%20Manual.pdf',     // so the manual opens with no signal
 ];
 
 self.addEventListener('install', (event) => {
